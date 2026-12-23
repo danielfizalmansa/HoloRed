@@ -1,0 +1,41 @@
+﻿services:
+  redis_radar:
+    image: redis:alpine
+    container_name: holored_redis
+    ports:
+      - "6379:6379"
+    command: redis-server --requirepass "HoloRed2026"
+    volumes:
+      - redis_data:/data
+
+  cassandra_telemetry:
+    image: cassandra:4.1
+    container_name: holored_cassandra
+    ports:
+      - "9042:9042"
+    environment:
+      - CASSANDRA_AUTHENTICATOR=PasswordAuthenticator
+      - CASSANDRA_AUTHORIZER=CassandraAuthorizer
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD", "cqlsh", "-u", "cassandra", "-p", "cassandra", "-e", "describe keyspaces"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+
+  neo4j_intelligence:
+    image: neo4j:5
+    container_name: holored_neo4j
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      - NEO4J_AUTH=neo4j/HoloRed2026
+    volumes:
+      - neo4j_data:/data
+
+volumes:
+  redis_data:
+  cassandra_data:
+  neo4j_data:
